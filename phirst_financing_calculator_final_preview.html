@@ -1,0 +1,660 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PHirst Financing Calculator</title>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: Arial, sans-serif;
+      background: #f1f5f9;
+      color: #0f172a;
+    }
+    .page { max-width: 1200px; margin: auto; padding: 24px; }
+    .header { margin-bottom: 24px; }
+    .header h1 { margin: 0; font-size: 34px; color: #0f172a; }
+    .header p { color: #475569; margin-top: 8px; }
+    .grid { display: grid; grid-template-columns: 380px 1fr; gap: 24px; }
+    .card {
+      background: white;
+      border-radius: 18px;
+      box-shadow: 0 10px 25px rgba(15, 23, 42, 0.08);
+      overflow: hidden;
+      border: 1px solid #e2e8f0;
+      margin-bottom: 18px;
+    }
+    .card-header { background: #1e40af; color: white; padding: 20px; }
+    .card-header.green { background: #047857; }
+    .card-header.orange { background: #c2410c; }
+    .card-header h2 { margin: 0; font-size: 22px; }
+    .card-header p { margin: 5px 0 0; color: #e0f2fe; font-size: 14px; }
+    .card-body { padding: 20px; }
+    label { display: block; font-weight: 700; margin-bottom: 8px; color: #334155; }
+    input, select {
+      width: 100%;
+      padding: 13px;
+      border-radius: 12px;
+      border: 1px solid #cbd5e1;
+      font-size: 16px;
+      margin-bottom: 18px;
+    }
+    input:focus, select:focus { outline: 2px solid #93c5fd; border-color: #2563eb; }
+    .toggle-box {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+      padding: 14px;
+      border-radius: 14px;
+      margin-bottom: 18px;
+    }
+    .toggle-box strong { display: block; color: #334155; }
+    .toggle-box small { color: #64748b; }
+    .switch { position: relative; display: inline-block; width: 58px; height: 32px; flex: 0 0 auto; }
+    .switch input { opacity: 0; width: 0; height: 0; margin: 0; }
+    .slider {
+      position: absolute; cursor: pointer; inset: 0;
+      background: #cbd5e1; transition: .2s; border-radius: 999px;
+    }
+    .slider:before {
+      position: absolute; content: "";
+      height: 24px; width: 24px; left: 4px; bottom: 4px;
+      background: white; transition: .2s; border-radius: 50%;
+      box-shadow: 0 2px 6px rgba(0,0,0,.2);
+    }
+    .switch input:checked + .slider { background: #1e40af; }
+    .switch.green input:checked + .slider { background: #047857; }
+    .switch input:checked + .slider:before { transform: translateX(26px); }
+    .button-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-bottom: 18px; }
+    .button-grid.three { grid-template-columns: repeat(3, 1fr); }
+    .term-btn {
+      border: 1px solid #cbd5e1;
+      background: white;
+      border-radius: 12px;
+      padding: 12px 6px;
+      font-weight: 800;
+      cursor: pointer;
+      transition: 0.2s;
+    }
+    .term-btn:hover { background: #eff6ff; }
+    .term-btn.active { background: #1e40af; color: white; border-color: #1e40af; }
+    .term-btn.green.active { background: #047857; border-color: #047857; }
+    .term-btn.orange.active { background: #c2410c; border-color: #c2410c; }
+    .actions { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 6px; }
+    .primary, .secondary {
+      padding: 14px;
+      border-radius: 12px;
+      font-weight: 800;
+      cursor: pointer;
+      border: none;
+      font-size: 15px;
+    }
+    .primary { background: #1e40af; color: white; }
+    .secondary { background: white; border: 1px solid #cbd5e1; color: #0f172a; }
+    .summary-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; }
+    .mini-card { background: #f8fafc; padding: 18px; border-radius: 16px; border: 1px solid #e2e8f0; }
+    .mini-card.blue { background: #eff6ff; border-color: #bfdbfe; }
+    .mini-card.green { background: #ecfdf5; border-color: #a7f3d0; }
+    .mini-card.orange { background: #fff7ed; border-color: #fed7aa; }
+    .mini-card .label { font-size: 13px; color: #64748b; margin-bottom: 6px; }
+    .mini-card .value { font-size: 20px; font-weight: 900; color: #0f172a; }
+    .mini-card.blue .value { color: #1e40af; }
+    .mini-card.green .value { color: #047857; }
+    .mini-card.orange .value { color: #c2410c; }
+    .breakdown { display: grid; grid-template-columns: repeat(2, 1fr); gap: 14px; }
+    .breakdown.single { grid-template-columns: 1fr; }
+    .highlight { background: #eff6ff; border: 1px solid #bfdbfe; padding: 18px; border-radius: 16px; }
+    .highlight.green { background: #ecfdf5; border-color: #a7f3d0; }
+    .highlight.orange { background: #fff7ed; border-color: #fed7aa; }
+    .highlight h3 { margin: 0 0 12px; color: #1e40af; }
+    .highlight.green h3 { color: #047857; }
+    .highlight.orange h3 { color: #c2410c; }
+    .line { display: flex; justify-content: space-between; border-bottom: 1px dashed #cbd5e1; padding: 9px 0; gap: 16px; }
+    .line strong { text-align: right; }
+    .total-box { margin-top: 14px; background: #1e40af; color: white; padding: 16px; border-radius: 14px; text-align: center; }
+    .total-box.green { background: #047857; }
+    .total-box.orange { background: #c2410c; }
+    .total-box small { display: block; opacity: 0.85; }
+    .total-box b { font-size: 28px; }
+    table { width: 100%; border-collapse: collapse; font-size: 14px; }
+    th { background: #1e40af; color: white; padding: 13px; text-align: right; }
+    th.green { background: #047857; }
+    th.orange { background: #c2410c; }
+    th:first-child, td:first-child { text-align: left; }
+    td { padding: 13px; text-align: right; border-bottom: 1px solid #e2e8f0; }
+    tr.active-row { background: #eff6ff; font-weight: 800; }
+    tr.active-green { background: #ecfdf5; font-weight: 800; }
+    tr.active-orange { background: #fff7ed; font-weight: 800; }
+    .interest-field.hidden-interest, .interest-row.hidden-interest, .interest-col.hidden-interest { display: none; }
+    .notice {
+      background: #fffbeb;
+      border: 1px solid #fde68a;
+      color: #92400e;
+      padding: 18px;
+      border-radius: 16px;
+      font-size: 14px;
+      margin-top: 18px;
+    }
+    .spacer { height: 18px; }
+    @media (max-width: 900px) {
+      .grid, .breakdown, .summary-grid { grid-template-columns: 1fr; }
+      .button-grid, .button-grid.three { grid-template-columns: repeat(2, 1fr); }
+      .header h1 { font-size: 26px; }
+      .page { padding: 14px; }
+      table { font-size: 12px; }
+      th, td { padding: 10px 8px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="page">
+    <div class="header">
+      <h1>🏡 PHirst Financing Calculator</h1>
+      <p>Bank Financing, PAG-IBIG sample computation, and Deferred Financing dashboard.</p>
+    </div>
+
+    <div class="grid">
+      <div class="card">
+        <div class="card-header">
+          <h2>Computation Inputs</h2>
+          <p>Turn interest display ON or OFF anytime.</p>
+        </div>
+        <div class="card-body">
+          <label>Unit Type</label>
+          <select id="unitType" onchange="applyUnitPreset()">
+            <option value="custom">Custom Property</option>
+            <option value="calistaMid">Calista Mid</option>
+            <option value="calistaEnd">Calista End</option>
+            <option value="calistaPair">Calista Pair</option>
+            <option value="unnaRegular">Unna Regular</option>
+          </select>
+
+          <label>Total Contract Price / TCP</label>
+          <input id="propertyPrice" type="number" value="3000000" oninput="compute()" />
+
+          <label>Downpayment Percentage (%)</label>
+          <input id="dpPercent" type="number" value="10" oninput="compute()" />
+
+          <label>Reservation Fee</label>
+          <input id="reservationFee" type="number" value="15000" oninput="compute()" />
+
+          <label>Downpayment Term</label>
+          <div class="button-grid" id="dpButtons">
+            <button class="term-btn active" onclick="setDpTerm(12, this)">12 mos</button>
+            <button class="term-btn" onclick="setDpTerm(18, this)">18 mos</button>
+            <button class="term-btn" onclick="setDpTerm(28, this)">28 mos</button>
+            <button class="term-btn" onclick="setDpTerm(36, this)">36 mos</button>
+          </div>
+
+          <div class="toggle-box">
+            <div>
+              <strong>Show Bank Interest Rate</strong>
+              <small>OFF hides interest rate, total interest, and total payment.</small>
+            </div>
+            <label class="switch">
+              <input id="showBankInterest" type="checkbox" checked onchange="compute()">
+              <span class="slider"></span>
+            </label>
+          </div>
+
+          <div id="bankRateInputWrap" class="interest-field">
+            <label>Bank Annual Interest Rate (%)</label>
+            <input id="interestRate" type="number" step="0.01" value="7.25" oninput="compute()" />
+          </div>
+
+          <label>Bank Loan Term</label>
+          <div class="button-grid" id="loanButtons">
+            <button class="term-btn" onclick="setLoanTerm(5, this)">5 yrs</button>
+            <button class="term-btn" onclick="setLoanTerm(10, this)">10 yrs</button>
+            <button class="term-btn" onclick="setLoanTerm(15, this)">15 yrs</button>
+            <button class="term-btn active" onclick="setLoanTerm(20, this)">20 yrs</button>
+            <button class="term-btn" onclick="setLoanTerm(25, this)">25 yrs</button>
+            <button class="term-btn" onclick="setLoanTerm(30, this)">30 yrs</button>
+          </div>
+
+          <div class="toggle-box">
+            <div>
+              <strong>Show PAG-IBIG Interest Rate</strong>
+              <small>OFF hides interest rate, total interest, and total payment.</small>
+            </div>
+            <label class="switch green">
+              <input id="showPagibigInterest" type="checkbox" checked onchange="compute()">
+              <span class="slider"></span>
+            </label>
+          </div>
+
+          <div id="pagibigRateInputWrap" class="interest-field">
+            <label>PAG-IBIG Annual Interest Rate (%)</label>
+            <input id="pagibigRate" type="number" step="0.01" value="6.25" oninput="compute()" />
+          </div>
+
+          <label>PAG-IBIG Loan Term</label>
+          <div class="button-grid" id="pagibigButtons">
+            <button class="term-btn green" onclick="setPagibigTerm(5, this)">5 yrs</button>
+            <button class="term-btn green" onclick="setPagibigTerm(10, this)">10 yrs</button>
+            <button class="term-btn green" onclick="setPagibigTerm(15, this)">15 yrs</button>
+            <button class="term-btn green" onclick="setPagibigTerm(20, this)">20 yrs</button>
+            <button class="term-btn green active" onclick="setPagibigTerm(25, this)">25 yrs</button>
+            <button class="term-btn green" onclick="setPagibigTerm(30, this)">30 yrs</button>
+          </div>
+
+          <label>Deferred Financing Term</label>
+          <div class="button-grid three" id="deferredButtons">
+            <button class="term-btn orange active" onclick="setDeferredTerm(24, this)">24 mos</button>
+            <button class="term-btn orange" onclick="setDeferredTerm(30, this)">30 mos</button>
+            <button class="term-btn orange" onclick="setDeferredTerm(36, this)">36 mos</button>
+          </div>
+
+          <div class="actions">
+            <button class="primary" onclick="compute()">Compute</button>
+            <button class="secondary" onclick="resetCalculator()">Reset</button>
+          </div>
+        </div>
+      </div>
+
+      <div>
+        <div class="card">
+          <div class="card-header">
+            <h2>Result Summary</h2>
+            <p>Bank monthly amortization does not include monthly downpayment.</p>
+          </div>
+          <div class="card-body">
+            <div class="summary-grid">
+              <div class="mini-card">
+                <div class="label">Total Downpayment</div>
+                <div class="value" id="totalDp">₱0</div>
+              </div>
+              <div class="mini-card blue">
+                <div class="label">Monthly DP</div>
+                <div class="value" id="monthlyDp">₱0</div>
+              </div>
+              <div class="mini-card green">
+                <div class="label">PAG-IBIG Monthly</div>
+                <div class="value" id="pagibigMonthly">₱0</div>
+              </div>
+              <div class="mini-card orange">
+                <div class="label">Deferred Monthly</div>
+                <div class="value" id="deferredMonthly">₱0</div>
+              </div>
+            </div>
+
+            <div class="spacer"></div>
+
+            <div class="breakdown">
+              <div class="highlight">
+                <h3>Downpayment Breakdown</h3>
+                <div class="line"><span>TCP</span><strong id="bTcp">₱0</strong></div>
+                <div class="line"><span>DP Percentage</span><strong id="bDpPercent">0%</strong></div>
+                <div class="line"><span>Total Downpayment</span><strong id="bTotalDp">₱0</strong></div>
+                <div class="line"><span>Less Reservation Fee</span><strong id="bReservation">₱0</strong></div>
+                <div class="line"><span>Remaining Downpayment</span><strong id="bRemainingDp">₱0</strong></div>
+                <div class="line"><span>Payable in</span><strong id="bDpTerm">12 months</strong></div>
+                <div class="total-box">
+                  <small>Monthly Downpayment</small>
+                  <b id="bMonthlyDp">₱0</b>
+                </div>
+              </div>
+
+              <div class="highlight">
+                <h3>Bank Loan Breakdown</h3>
+                <div class="line"><span>Loanable Amount</span><strong id="bLoanable">₱0</strong></div>
+                <div class="line interest-row bank-interest"><span>Interest Rate</span><strong id="bRate">0%</strong></div>
+                <div class="line"><span>Selected Loan Term</span><strong id="bLoanTerm">20 years</strong></div>
+                <div class="line"><span>Required Income</span><strong id="bIncome">₱0</strong></div>
+                <div class="line interest-row bank-interest"><span>Total Interest</span><strong id="bInterest">₱0</strong></div>
+                <div class="line interest-row bank-interest"><span>Total Payment</span><strong id="bTotalPayment">₱0</strong></div>
+                <div class="total-box">
+                  <small>Bank Monthly Amortization Only</small>
+                  <b id="bMonthlyAmort">₱0</b>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-header green">
+            <h2>PAG-IBIG Sample Computation Dashboard</h2>
+            <p>Sample only. Edit rate and term based on actual PAG-IBIG assessment.</p>
+          </div>
+          <div class="card-body">
+            <div class="breakdown single">
+              <div class="highlight green">
+                <h3>PAG-IBIG Loan Breakdown</h3>
+                <div class="line"><span>Estimated Loan Amount</span><strong id="pLoanAmount">₱0</strong></div>
+                <div class="line interest-row pagibig-interest"><span>Annual Interest Rate</span><strong id="pRate">0%</strong></div>
+                <div class="line"><span>Selected Term</span><strong id="pTerm">25 years</strong></div>
+                <div class="line"><span>Required Income</span><strong id="pIncome">₱0</strong></div>
+                <div class="line interest-row pagibig-interest"><span>Total Interest</span><strong id="pInterest">₱0</strong></div>
+                <div class="line interest-row pagibig-interest"><span>Total Payment</span><strong id="pTotalPayment">₱0</strong></div>
+                <div class="total-box green">
+                  <small>PAG-IBIG Monthly Amortization</small>
+                  <b id="pMonthly">₱0</b>
+                </div>
+              </div>
+            </div>
+            <div class="spacer"></div>
+            <table>
+              <thead>
+                <tr>
+                  <th class="green">Term</th>
+                  <th class="green">Monthly</th>
+                  <th class="green">Required Income</th>
+                  <th class="green interest-col pagibig-interest">Total Interest</th>
+                  <th class="green interest-col pagibig-interest">Total Payment</th>
+                </tr>
+              </thead>
+              <tbody id="pagibigComparison"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-header orange">
+            <h2>Deferred Financing Dashboard</h2>
+            <p>Deferred financing is computed as remaining balance divided by selected months.</p>
+          </div>
+          <div class="card-body">
+            <div class="breakdown single">
+              <div class="highlight orange">
+                <h3>Deferred Financing Breakdown</h3>
+                <div class="line"><span>TCP</span><strong id="dTcp">₱0</strong></div>
+                <div class="line"><span>Less Reservation Fee</span><strong id="dReservation">₱0</strong></div>
+                <div class="line"><span>Deferred Balance</span><strong id="dBalance">₱0</strong></div>
+                <div class="line"><span>Selected Term</span><strong id="dTerm">24 months</strong></div>
+                <div class="total-box orange">
+                  <small>Monthly Deferred Payment</small>
+                  <b id="dMonthly">₱0</b>
+                </div>
+              </div>
+            </div>
+            <div class="spacer"></div>
+            <table>
+              <thead>
+                <tr>
+                  <th class="orange">Deferred Term</th>
+                  <th class="orange">TCP</th>
+                  <th class="orange">Less RF</th>
+                  <th class="orange">Deferred Balance</th>
+                  <th class="orange">Monthly Payment</th>
+                </tr>
+              </thead>
+              <tbody id="deferredComparison"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <h2>Downpayment Term Comparison</h2>
+            <p>Shows monthly DP after deducting reservation fee.</p>
+          </div>
+          <div class="card-body">
+            <table>
+              <thead>
+                <tr>
+                  <th>DP Term</th>
+                  <th>Total DP</th>
+                  <th>Less RF</th>
+                  <th>Remaining DP</th>
+                  <th>Monthly DP</th>
+                </tr>
+              </thead>
+              <tbody id="dpComparison"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <h2>Bank Amortization Comparison</h2>
+            <p>Bank monthly amortization only. Downpayment is not added here.</p>
+          </div>
+          <div class="card-body">
+            <table>
+              <thead>
+                <tr>
+                  <th>Loan Term</th>
+                  <th>Monthly Amortization</th>
+                  <th>Required Income</th>
+                  <th class="interest-col bank-interest">Total Interest</th>
+                  <th class="interest-col bank-interest">Total Payment</th>
+                </tr>
+              </thead>
+              <tbody id="loanComparison"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="notice">
+          <b>Important:</b> This calculator is for sample computation only. Final loan approval, interest rate, fees, deferred terms, PAG-IBIG approval, and required income may vary depending on the developer, bank, PAG-IBIG, and buyer profile.
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    let selectedDpTerm = 12;
+    let selectedLoanTerm = 20;
+    let selectedPagibigTerm = 25;
+    let selectedDeferredTerm = 24;
+
+    const presets = {
+      custom: { price: 3000000, rf: 15000, dp: 10 },
+      calistaMid: { price: 2500000, rf: 15000, dp: 10 },
+      calistaEnd: { price: 3070274, rf: 15000, dp: 10 },
+      calistaPair: { price: 3800000, rf: 15000, dp: 10 },
+      unnaRegular: { price: 3300000, rf: 25000, dp: 10 }
+    };
+
+    function peso(value) {
+      return new Intl.NumberFormat("en-PH", {
+        style: "currency",
+        currency: "PHP",
+        maximumFractionDigits: 0
+      }).format(isFinite(value) ? value : 0);
+    }
+
+    function getNumber(id) {
+      return Number(document.getElementById(id).value) || 0;
+    }
+
+    function monthlyPayment(principal, annualRate, years) {
+      const months = years * 12;
+      const monthlyRate = annualRate / 100 / 12;
+      if (principal <= 0 || months <= 0) return 0;
+      if (monthlyRate === 0) return principal / months;
+      return (principal * monthlyRate) / (1 - Math.pow(1 + monthlyRate, -months));
+    }
+
+    function setActive(groupId, button) {
+      document.querySelectorAll("#" + groupId + " .term-btn").forEach(btn => btn.classList.remove("active"));
+      button.classList.add("active");
+    }
+
+    function setDpTerm(term, button) { selectedDpTerm = term; setActive("dpButtons", button); compute(); }
+    function setLoanTerm(term, button) { selectedLoanTerm = term; setActive("loanButtons", button); compute(); }
+    function setPagibigTerm(term, button) { selectedPagibigTerm = term; setActive("pagibigButtons", button); compute(); }
+    function setDeferredTerm(term, button) { selectedDeferredTerm = term; setActive("deferredButtons", button); compute(); }
+
+    function applyUnitPreset() {
+      const selected = document.getElementById("unitType").value;
+      const preset = presets[selected];
+      if (!preset) return;
+      document.getElementById("propertyPrice").value = preset.price;
+      document.getElementById("reservationFee").value = preset.rf;
+      document.getElementById("dpPercent").value = preset.dp;
+      compute();
+    }
+
+    function setVisibility(selector, show) {
+      document.querySelectorAll(selector).forEach(el => {
+        el.classList.toggle("hidden-interest", !show);
+      });
+    }
+
+    function compute() {
+      const tcp = getNumber("propertyPrice");
+      const dpPercent = getNumber("dpPercent");
+      const reservationFee = getNumber("reservationFee");
+      const bankRate = getNumber("interestRate");
+      const pagibigRate = getNumber("pagibigRate");
+      const showBankInterest = document.getElementById("showBankInterest").checked;
+      const showPagibigInterest = document.getElementById("showPagibigInterest").checked;
+
+      setVisibility(".bank-interest", showBankInterest);
+      setVisibility(".pagibig-interest", showPagibigInterest);
+      document.getElementById("bankRateInputWrap").classList.toggle("hidden-interest", !showBankInterest);
+      document.getElementById("pagibigRateInputWrap").classList.toggle("hidden-interest", !showPagibigInterest);
+
+      const totalDp = tcp * (dpPercent / 100);
+      const remainingDp = Math.max(totalDp - reservationFee, 0);
+      const monthlyDp = remainingDp / selectedDpTerm;
+      const loanAmount = Math.max(tcp - totalDp, 0);
+
+      const bankMonthly = monthlyPayment(loanAmount, bankRate, selectedLoanTerm);
+      const bankRequiredIncome = bankMonthly / 0.35;
+      const bankTotalPayment = bankMonthly * selectedLoanTerm * 12;
+      const bankTotalInterest = Math.max(bankTotalPayment - loanAmount, 0);
+
+      const pagibigMonthly = monthlyPayment(loanAmount, pagibigRate, selectedPagibigTerm);
+      const pagibigRequiredIncome = pagibigMonthly / 0.35;
+      const pagibigTotalPayment = pagibigMonthly * selectedPagibigTerm * 12;
+      const pagibigTotalInterest = Math.max(pagibigTotalPayment - loanAmount, 0);
+
+      const deferredBalance = Math.max(tcp - reservationFee, 0);
+      const deferredMonthly = deferredBalance / selectedDeferredTerm;
+
+      document.getElementById("totalDp").textContent = peso(totalDp);
+      document.getElementById("monthlyDp").textContent = peso(monthlyDp);
+      document.getElementById("pagibigMonthly").textContent = peso(pagibigMonthly);
+      document.getElementById("deferredMonthly").textContent = peso(deferredMonthly);
+
+      document.getElementById("bTcp").textContent = peso(tcp);
+      document.getElementById("bDpPercent").textContent = dpPercent + "%";
+      document.getElementById("bTotalDp").textContent = peso(totalDp);
+      document.getElementById("bReservation").textContent = peso(reservationFee);
+      document.getElementById("bRemainingDp").textContent = peso(remainingDp);
+      document.getElementById("bDpTerm").textContent = selectedDpTerm + " months";
+      document.getElementById("bMonthlyDp").textContent = peso(monthlyDp);
+
+      document.getElementById("bLoanable").textContent = peso(loanAmount);
+      document.getElementById("bRate").textContent = bankRate + "%";
+      document.getElementById("bLoanTerm").textContent = selectedLoanTerm + " years";
+      document.getElementById("bIncome").textContent = peso(bankRequiredIncome);
+      document.getElementById("bInterest").textContent = peso(bankTotalInterest);
+      document.getElementById("bTotalPayment").textContent = peso(bankTotalPayment);
+      document.getElementById("bMonthlyAmort").textContent = peso(bankMonthly);
+
+      document.getElementById("pLoanAmount").textContent = peso(loanAmount);
+      document.getElementById("pRate").textContent = pagibigRate + "%";
+      document.getElementById("pTerm").textContent = selectedPagibigTerm + " years";
+      document.getElementById("pIncome").textContent = peso(pagibigRequiredIncome);
+      document.getElementById("pInterest").textContent = peso(pagibigTotalInterest);
+      document.getElementById("pTotalPayment").textContent = peso(pagibigTotalPayment);
+      document.getElementById("pMonthly").textContent = peso(pagibigMonthly);
+
+      document.getElementById("dTcp").textContent = peso(tcp);
+      document.getElementById("dReservation").textContent = peso(reservationFee);
+      document.getElementById("dBalance").textContent = peso(deferredBalance);
+      document.getElementById("dTerm").textContent = selectedDeferredTerm + " months";
+      document.getElementById("dMonthly").textContent = peso(deferredMonthly);
+
+      const dpTerms = [12, 18, 28, 36];
+      document.getElementById("dpComparison").innerHTML = dpTerms.map(term => {
+        const monthly = remainingDp / term;
+        return `
+          <tr class="${term === selectedDpTerm ? "active-row" : ""}">
+            <td>${term} months</td>
+            <td>${peso(totalDp)}</td>
+            <td>${peso(reservationFee)}</td>
+            <td>${peso(remainingDp)}</td>
+            <td><b>${peso(monthly)}</b></td>
+          </tr>
+        `;
+      }).join("");
+
+      const loanTerms = [5, 10, 15, 20, 25, 30];
+      document.getElementById("loanComparison").innerHTML = loanTerms.map(term => {
+        const monthly = monthlyPayment(loanAmount, bankRate, term);
+        const total = monthly * term * 12;
+        const interest = Math.max(total - loanAmount, 0);
+        const income = monthly / 0.35;
+        return `
+          <tr class="${term === selectedLoanTerm ? "active-row" : ""}">
+            <td>${term} years</td>
+            <td><b>${peso(monthly)}</b></td>
+            <td>${peso(income)}</td>
+            ${showBankInterest ? `<td>${peso(interest)}</td><td>${peso(total)}</td>` : ""}
+          </tr>
+        `;
+      }).join("");
+
+      document.getElementById("pagibigComparison").innerHTML = loanTerms.map(term => {
+        const monthly = monthlyPayment(loanAmount, pagibigRate, term);
+        const total = monthly * term * 12;
+        const interest = Math.max(total - loanAmount, 0);
+        const income = monthly / 0.35;
+        return `
+          <tr class="${term === selectedPagibigTerm ? "active-green" : ""}">
+            <td>${term} years</td>
+            <td><b>${peso(monthly)}</b></td>
+            <td>${peso(income)}</td>
+            ${showPagibigInterest ? `<td>${peso(interest)}</td><td>${peso(total)}</td>` : ""}
+          </tr>
+        `;
+      }).join("");
+
+      const deferredTerms = [24, 30, 36];
+      document.getElementById("deferredComparison").innerHTML = deferredTerms.map(term => {
+        const monthly = deferredBalance / term;
+        return `
+          <tr class="${term === selectedDeferredTerm ? "active-orange" : ""}">
+            <td>${term} months</td>
+            <td>${peso(tcp)}</td>
+            <td>${peso(reservationFee)}</td>
+            <td>${peso(deferredBalance)}</td>
+            <td><b>${peso(monthly)}</b></td>
+          </tr>
+        `;
+      }).join("");
+    }
+
+    function resetCalculator() {
+      document.getElementById("unitType").value = "custom";
+      document.getElementById("propertyPrice").value = 3000000;
+      document.getElementById("dpPercent").value = 10;
+      document.getElementById("reservationFee").value = 15000;
+      document.getElementById("interestRate").value = 7.25;
+      document.getElementById("pagibigRate").value = 6.25;
+      document.getElementById("showBankInterest").checked = true;
+      document.getElementById("showPagibigInterest").checked = true;
+
+      selectedDpTerm = 12;
+      selectedLoanTerm = 20;
+      selectedPagibigTerm = 25;
+      selectedDeferredTerm = 24;
+
+      document.querySelectorAll("#dpButtons .term-btn").forEach(btn => btn.classList.remove("active"));
+      document.querySelectorAll("#dpButtons .term-btn")[0].classList.add("active");
+
+      document.querySelectorAll("#loanButtons .term-btn").forEach(btn => btn.classList.remove("active"));
+      document.querySelectorAll("#loanButtons .term-btn")[3].classList.add("active");
+
+      document.querySelectorAll("#pagibigButtons .term-btn").forEach(btn => btn.classList.remove("active"));
+      document.querySelectorAll("#pagibigButtons .term-btn")[4].classList.add("active");
+
+      document.querySelectorAll("#deferredButtons .term-btn").forEach(btn => btn.classList.remove("active"));
+      document.querySelectorAll("#deferredButtons .term-btn")[0].classList.add("active");
+
+      compute();
+    }
+
+    compute();
+  </script>
+</body>
+</html>
